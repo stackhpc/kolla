@@ -33,7 +33,7 @@ DEFAULT_BASE_TAGS = {
 DISTRO_PRETTY_NAME = {
     'debian': 'Debian GNU/Linux 13 (trixie)',
     'rocky': 'Rocky Linux 10.* (Red Quartz)',
-    'ubuntu': 'Ubuntu 24.04.* LTS',
+    'ubuntu': 'Ubuntu 2{4,6}.04.* LTS',
 }
 
 OPENSTACK_RELEASE = 'master'

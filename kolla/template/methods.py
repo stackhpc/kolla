@@ -133,11 +133,16 @@ def _load_repos(repos_yaml_override=None):
     return repo_data
 
 
-def _build_repo_list(repo_data, base_package_type, base_distro, base_arch):
+def _build_repo_list(repo_data, base_package_type, base_distro,
+                     base_arch, base_distro_tag):
     """Flatten repo_data sections for the current distro/arch into one dict."""
     result = {}
+    ubuntu_release = ('resolute' if str(base_distro_tag or '').startswith((
+                      '26.04', 'resolute')) else 'noble')
     for section in (base_package_type, base_distro,
-                    '%s-%s' % (base_distro, base_arch)):
+                    '%s-%s' % (base_distro, base_arch),
+                    '%s-%s' % (base_distro, ubuntu_release),
+                    '%s-%s-%s' % (base_distro, ubuntu_release, base_arch)):
         for repo_name, repo_info in repo_data.get(section, {}).items():
             if repo_name in result:
                 merged = {**result[repo_name], **repo_info}
@@ -178,6 +183,7 @@ def handle_repos(context, reponames, mode):
     base_package_type = context.get('base_package_type')
     base_distro = context.get('base_distro')
     base_arch = context.get('base_arch')
+    base_distro_tag = context.get('base_distro_tag')
     image_name = context.get('image_name')
     openstack_release_codename = context.get('openstack_release_codename')
 
@@ -186,7 +192,8 @@ def handle_repos(context, reponames, mode):
 
     try:
         repo_list = _build_repo_list(
-            repo_data, base_package_type, base_distro, base_arch)
+            repo_data, base_package_type, base_distro, base_arch,
+            base_distro_tag)
     except KeyError:
         # NOTE(hrw): Fallback to distro list
         repo_list = repo_data[base_distro]
@@ -196,7 +203,8 @@ def handle_repos(context, reponames, mode):
     # otherwise lose it. Keep the default list around to fall back to the
     # distro's real on-disk layout for repos sharing a file.
     default_repo_list = _build_repo_list(
-        default_repo_data, base_package_type, base_distro, base_arch)
+        default_repo_data, base_package_type, base_distro, base_arch,
+        base_distro_tag)
 
     if base_package_type == 'rpm' and repos_yaml:
         distro_overridden = {r for r, d in repo_list.items()
@@ -345,7 +353,7 @@ def handle_repos(context, reponames, mode):
 
 
 def get_cleanup_commands(repos_yaml, base_package_type, base_distro,
-                         base_arch):
+                         base_arch, base_distro_tag=None):
     """Return a RUN command string restoring or removing build_only repos.
 
     Repos marked build_only: true are backed up before being overwritten in
@@ -357,9 +365,11 @@ def get_cleanup_commands(repos_yaml, base_package_type, base_distro,
     """
     repo_data = _load_repos(repos_yaml)
     repo_list = _build_repo_list(
-        repo_data, base_package_type, base_distro, base_arch)
+        repo_data, base_package_type, base_distro, base_arch,
+        base_distro_tag)
     default_repo_list = _build_repo_list(
-        _load_repos(), base_package_type, base_distro, base_arch)
+        _load_repos(), base_package_type, base_distro, base_arch,
+        base_distro_tag)
 
     cleanup_cmds = []
     restored_file_groups = set()
@@ -411,6 +421,7 @@ def cleanup_repos(context):
         context.get('repos_yaml'),
         context.get('base_package_type'),
         context.get('base_distro'),
+        context.get('base_distro_tag'),
         context.get('base_arch'),
     )
 

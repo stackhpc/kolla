@@ -45,3 +45,15 @@
     nodes:
       - name: primary
         label: ubuntu-noble-arm64-8GB
+
+- nodeset:
+    name: kolla-ubuntu-resolute-8GB
+    nodes:
+      - name: primary
+        label: ubuntu-resolute-8GB
+
+- nodeset:
+    name: kolla-ubuntu-resolute-arm64-8GB
+    nodes:
+      - name: primary
+        label: ubuntu-resolute-arm64-8GB

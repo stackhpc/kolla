@@ -34,6 +34,15 @@
         kolla_build_config: "{{ kolla_build_config | combine(kolla_mirror_config, recursive=True) }}"
       when: base_distro in ['debian', 'ubuntu']
 
+    - name: Use ubuntu/debian base image from mirror
+      vars:
+        kolla_base_tag_config:
+          DEFAULT:
+            base_tag: "{{ kolla_base_image_tag }}"
+      ansible.builtin.set_fact:
+        kolla_build_config: "{{ kolla_build_config | combine(kolla_base_tag_config, recursive=True) }}"
+      when: kolla_base_image_tag is defined
+
     - name: Add publisher config
       vars:
         kolla_publisher_config:

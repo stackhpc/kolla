@@ -197,9 +197,17 @@ RUN cat /tmp/kolla_bashrc >> /etc/bash.bashrc \
 {# NOTE(mnasiadka): Ubuntu arm64 uses ports.ubuntu.com #}
 {% block base_ubuntu_package_sources_list %}
 {% if base_distro == "ubuntu" and base_arch == 'aarch64' %}
-COPY {{ base_distro }}.sources.arm64 /etc/apt/sources.list.d/{{ base_distro }}.sources
+{% if base_distro_tag.startswith(('24.04', 'noble')) %}
+COPY {{ base_distro }}.sources.noble.arm64 /etc/apt/sources.list.d/{{ base_distro }}.sources
+{% elif base_distro_tag.startswith(('26.04', 'resolute')) %}
+COPY {{ base_distro }}.sources.resolute.arm64 /etc/apt/sources.list.d/{{ base_distro }}.sources
+{% endif %}
 {% else %}
-COPY {{ base_distro }}.sources /etc/apt/sources.list.d/
+{% if base_distro_tag.startswith(('24.04', 'noble')) %}
+COPY {{ base_distro }}.sources.noble /etc/apt/sources.list.d/{{ base_distro }}.sources
+{% elif base_distro_tag.startswith(('26.04', 'resolute')) %}
+COPY {{ base_distro }}.sources.resolute /etc/apt/sources.list.d/{{ base_distro }}.sources
+{% endif %}
 {% endif %}
 
 COPY sources.list /etc/apt/sources.list.d/kolla-custom.list
@@ -307,6 +315,11 @@ RUN apt-get --error-on=any update \
     # NOTE: python3-pip installs dependent tzdata package and blocks mount in docker - 2091161
     && unlink /etc/localtime
 
+{% if base_distro_tag.startswith(('26.04', 'resolute')) %}
+RUN apt-get update \
+    && apt-get install -y coreutils-from-gnu coreutils-from-uutils- --allow-remove-essential \
+    && apt-mark hold coreutils-from-gnu
+{% endif %}
 {% endblock %}
 
 {# endif base_package_type deb #}

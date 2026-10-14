@@ -38,7 +38,7 @@ rocky:
     gpgkey: "https://www.centos.org/keys/RPM-GPG-KEY-CentOS-SIG-NFV"
     name: "centos-nfv-openvswitch"
 {% elif base_distro == 'ubuntu' %}
-ubuntu:
+ubuntu-noble:
   ubuntu:
     build_only: true
     component: "main universe"
@@ -60,7 +60,7 @@ ubuntu:
     suite: "noble-updates/gazpacho"
     trusted: True
     url: "http://{{ nodepool_mirror_host }}/ubuntu-cloud-archive"
-ubuntu-aarch64:
+ubuntu-noble-aarch64:
   ubuntu:
     build_only: true
     component: "main universe"
@@ -75,4 +75,19 @@ ubuntu-aarch64:
     suite: "noble-security"
     trusted: True
     url: "http://{{ nodepool_mirror_host }}/ubuntu-ports/"
+ubuntu-resolute:
+  ubuntu:
+    build_only: true
+    component: "main universe"
+    gpg_key: "/usr/share/keyrings/ubuntu-archive-keyring.gpg"
+    suite: "resolute resolute-updates resolute-backports"
+    trusted: True
+    url: "http://{{ nodepool_mirror_host }}/ubuntu/"
+  ubuntu-security:
+    build_only: true
+    component: "main universe"
+    gpg_key: "/usr/share/keyrings/ubuntu-archive-keyring.gpg"
+    suite: "resolute-security"
+    trusted: True
+    url: "http://{{ nodepool_mirror_host }}/ubuntu/"
 {% endif %}
