@@ -194,12 +194,16 @@ RUN cat /tmp/kolla_bashrc >> /etc/bash.bashrc \
     && sed -i -e s/#*LAST_SYSTEM_UID=999/LAST_SYSTEM_UID=59999/g \
               -e s/#*LAST_SYSTEM_GID=999/LAST_SYSTEM_GID=59999/g /etc/adduser.conf
 
-{# NOTE(mnasiadka): Ubuntu arm64 uses ports.ubuntu.com #}
+{# NOTE(mnasiadka): Ubuntu noble arm64 uses ports.ubuntu.com #}
 {% block base_ubuntu_package_sources_list %}
-{% if base_distro == "ubuntu" and base_arch == 'aarch64' %}
-COPY {{ base_distro }}.sources.arm64 /etc/apt/sources.list.d/{{ base_distro }}.sources
+{% if base_distro == "ubuntu" and base_distro_tag.startswith(('24.04', 'noble')) %}
+{% if base_arch == 'aarch64' %}
+COPY {{ base_distro }}.sources.noble.arm64 /etc/apt/sources.list.d/{{ base_distro }}.sources
 {% else %}
-COPY {{ base_distro }}.sources /etc/apt/sources.list.d/
+COPY {{ base_distro }}.sources.noble /etc/apt/sources.list.d/{{ base_distro }}.sources
+{% endif %}
+{% elif base_distro == "ubuntu" and base_distro_tag.startswith(('26.04', 'resolute')) %}
+COPY {{ base_distro }}.sources.resolute /etc/apt/sources.list.d/{{ base_distro }}.sources
 {% endif %}
 
 COPY sources.list /etc/apt/sources.list.d/kolla-custom.list
@@ -307,6 +311,11 @@ RUN apt-get --error-on=any update \
     # NOTE: python3-pip installs dependent tzdata package and blocks mount in docker - 2091161
     && unlink /etc/localtime
 
+{% if base_distro_tag.startswith(('26.04', 'resolute')) %}
+RUN apt-get update \
+    && apt-get install -y coreutils-from-gnu coreutils-from-uutils- --allow-remove-essential \
+    && apt-mark hold coreutils-from-gnu
+{% endif %}
 {% endblock %}
 
 {# endif base_package_type deb #}

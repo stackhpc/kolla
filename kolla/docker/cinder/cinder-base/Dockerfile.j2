@@ -24,9 +24,9 @@ LABEL maintainer="{{ maintainer }}" name="{{ image_name }}"
         'systemd-udev'
     ] %}
 {% elif base_package_type == 'deb' %}
-
+{% if not (base_distro_tag.startswith(('26.04', 'resolute'))) %}
 {{ macros.enable_extra_repos(['ceph']) }}
-
+{% endif %}
     {% set cinder_base_packages = [
         'ceph-common',
         'cryptsetup',

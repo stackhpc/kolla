@@ -79,6 +79,8 @@ ubuntu:
     distro: True
   ubuntu-security:
     distro: True
+
+ubuntu-noble:
   ubuntu-cloud-archive:
     url: "http://ubuntu-cloud.archive.canonical.com/ubuntu"
     suite: "noble-updates/gazpacho"
@@ -124,12 +126,66 @@ ubuntu:
     component: "main"
     gpg_key: "rabbitmq.gpg"
 
-ubuntu-aarch64:
+ubuntu-noble-aarch64:
   # NOTE(mnasiadka): deb1/deb2.rabbitmq.com do not provide arm64 Erlang
   # builds - use the Launchpad PPA instead.
   erlang:
     url: "https://ppa.launchpadcontent.net/rabbitmq/rabbitmq-erlang/ubuntu"
     suite: "noble"
+    component: "main"
+    gpg_key: "erlang-ppa.gpg"
+  ubuntu:
+    distro: True
+  ubuntu-security:
+    distro: True
+
+ubuntu-resolute:
+  ubuntu-cloud-archive:
+    url: "http://ubuntu-cloud.archive.canonical.com/ubuntu"
+    suite: "resolute-updates/hibiscus"
+    component: "main"
+    gpg_key: "/usr/share/keyrings/ubuntu-cloud-keyring.gpg"
+  erlang:
+    url: |
+      https://deb1.rabbitmq.com/rabbitmq-erlang/ubuntu/resolute
+      https://deb2.rabbitmq.com/rabbitmq-erlang/ubuntu/resolute
+    suite: "resolute"
+    component: "main"
+    gpg_key: "rabbitmq.gpg"
+  docker-ce:
+    url: "https://download.docker.com/linux/ubuntu"
+    suite: "resolute"
+    component: "stable"
+    gpg_key: "docker-ce.asc"
+  fluentd:
+    url: "https://fluentd.cdn.cncf.io/lts/6/ubuntu/resolute"
+    suite: "resolute"
+    component: "contrib"
+    gpg_key: "fluentd.asc"
+  mariadb:
+    url: "https://dlm.mariadb.com/repo/mariadb-server/11.8/repo/ubuntu"
+    suite: "resolute"
+    component: "main"
+    gpg_key: "mariadb.gpg"
+  proxysql:
+    url: "https://repo.proxysql.com/ProxySQL/proxysql-3.0.x/resolute"
+    suite: "./"
+    component: ""
+    gpg_key: "proxysql.asc"
+  rabbitmq:
+    url: |
+      https://deb1.rabbitmq.com/rabbitmq-server/ubuntu/resolute
+      https://deb2.rabbitmq.com/rabbitmq-server/ubuntu/resolute
+    suite: "resolute"
+    component: "main"
+    gpg_key: "rabbitmq.gpg"
+
+ubuntu-resolute-aarch64:
+  # NOTE(mnasiadka): deb1/deb2.rabbitmq.com do not provide arm64 Erlang
+  # builds - use the Launchpad PPA instead.
+  erlang:
+    url: "https://ppa.launchpadcontent.net/rabbitmq/rabbitmq-erlang/ubuntu"
+    suite: "resolute"
     component: "main"
     gpg_key: "erlang-ppa.gpg"
   ubuntu:

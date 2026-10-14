@@ -1,0 +1,18 @@
+---
+features:
+  - |
+    Add support for Ubuntu 26.04 LTS (Resolute Raccoon) in Kolla.
+issues:
+  - |
+    Ceph repositories currently do not exist for Ubuntu Resolute. Ceph packages
+    are therefore only available for 20.02 (Tentacle) from the Ubuntu package
+    archive.
+other:
+  - |
+    ``uutils`` was made default in Ubuntu 25.10, this has been reverted to the
+    GNU coreutils due to ABI incompatibilities in ``uutils`` with the old GNU
+    coreutils.
+  - |
+    Ubuntu has since moved arm64 packages to ``archive.ubuntu.com`` from
+    ``ports.ubuntu.com`` and thus the arm64 override is no longer required from
+    Resolute onward.

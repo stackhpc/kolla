@@ -44,6 +44,54 @@
     parent: kolla-build-no-infra-wheels-base
     nodeset: kolla-ubuntu-noble-8GB
 
+- job:
+    name: kolla-build-ubuntu-resolute
+    parent: kolla-base
+    nodeset: kolla-ubuntu-resolute-8GB
+    vars:
+      kolla_base_image_tag: 26.04
+
+- job:
+    name: kolla-build-ubuntu-resolute-podman
+    parent: kolla-base-podman
+    nodeset: kolla-ubuntu-resolute-8GB
+    vars:
+      kolla_base_image_tag: 26.04
+
+- job:
+    name: kolla-build-ubuntu-resolute-arm64
+    parent: kolla-build-ubuntu-resolute
+    nodeset: kolla-ubuntu-resolute-arm64-8GB
+    voting: false
+    vars:
+      kolla_base_tag: 26.04
+
+- job:
+    name: kolla-publish-ubuntu-resolute-quay
+    parent: kolla-build-ubuntu-resolute
+    post-run: tests/playbooks/publish.yml
+    vars:
+      kolla_base_tag: 26.04
+      kolla_namespace: openstack.kolla
+      kolla_registry: quay.io
+      publisher: true
+    secrets:
+      - name: kolla_quay_io_creds
+        secret: kolla_quay_io_creds_jan_2026
+
+- job:
+    name: kolla-publish-ubuntu-resolute-arm64-quay
+    parent: kolla-build-ubuntu-resolute-arm64
+    post-run: tests/playbooks/publish.yml
+    vars:
+      kolla_base_tag: 26.04
+      kolla_namespace: openstack.kolla
+      kolla_registry: quay.io
+      publisher: true
+    secrets:
+      - name: kolla_quay_io_creds
+        secret: kolla_quay_io_creds_jan_2026
+
 - project-template:
     name: kolla-build-ubuntu
     description: |
@@ -51,12 +99,19 @@
     check:
       jobs:
         - kolla-build-ubuntu-noble
+        - kolla-build-ubuntu-noble-podman
+        - kolla-build-ubuntu-resolute
+        - kolla-build-ubuntu-resolute-podman
     check-arm64:
       jobs:
         - kolla-build-ubuntu-noble-arm64
+        - kolla-build-ubuntu-resolute-arm64
     gate:
       jobs:
         - kolla-build-ubuntu-noble
+        - kolla-build-ubuntu-noble-podman
+        - kolla-build-ubuntu-resolute
+        - kolla-build-ubuntu-resolute-podman
     experimental:
       jobs:
         - kolla-build-ubuntu-noble-no-infra-wheels
@@ -64,6 +119,8 @@
       jobs:
         - kolla-build-ubuntu-noble-podman
         - kolla-publish-ubuntu-noble-quay
+        - kolla-publish-ubuntu-resolute-quay
     periodic-weekly:
       jobs:
         - kolla-publish-ubuntu-noble-arm64-quay
+        - kolla-publish-ubuntu-resolute-arm64-quay

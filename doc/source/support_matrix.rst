@@ -20,7 +20,14 @@ Distribution       Default base                    Default base tag
 Debian Trixie      debian                          trixie
 Rocky Linux        quay.io/rockylinux/rockylinux   10
 Ubuntu Noble       ubuntu                          24.04
+Ubuntu Resolute    ubuntu                          26.04
 ================== =============================== ================
+
+.. note::
+   In order to build Ubuntu Resolute based images ``base_tag`` needs to be set
+   to ``26.04`` or ``resolute`` (if using a local image from your own registry
+   - the tag needs to at least start with 26.04 or resolute, e.g.
+   '26.04-my-version')
 
 The remainder of this document outlines which images are supported on which of
 these distribution.
@@ -34,6 +41,11 @@ Ceph in Kolla images comes from `Ceph upstream <https://download.ceph.com/>`__
    :header-rows: 2
    :stub-columns: 1
    :file: ./ceph_versions.csv
+
+.. note::
+   Ceph upstream repositories are currently unavailable for Ubuntu Resolute.
+   The latest available version of cephadm in the base Ubuntu repositories is
+   cephadm 20 ``tentacle``.
 
 Open vSwitch versions in Kolla images
 =====================================
