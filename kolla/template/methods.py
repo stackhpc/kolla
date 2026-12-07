@@ -160,8 +160,8 @@ def handle_repos(context, reponames, mode):
     suitable for use in a Dockerfile RUN instruction.
 
     Repo names are distro/arch-agnostic aliases that map to the real repo
-    name and URL for the target platform.  So 'ceph' becomes
-    'centos-ceph-squid' on Rocky, uses UCA on Ubuntu, and so on.
+    name and URL for the target platform.
+
     Distro/arch sections are not required to have all entries - missing ones
     are silently ignored.
 
@@ -314,11 +314,13 @@ def handle_repos(context, reponames, mode):
                     suite = _repo['suite'].replace(
                       '{openstack_release_codename}',
                       openstack_release_codename.lower())
+                    # NOTE(mnasiadka): Support multiple urls
+                    url = ' '.join(_repo['url'].splitlines())
                     commands += APT_REPO.format(
                         component=_repo['component'],
                         signed_by=signed_by,
                         suite=suite,
-                        url=_repo['url'],
+                        url=url,
                         repo=repo,
                     )
                     if _repo.get('trusted'):

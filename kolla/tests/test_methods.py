@@ -57,7 +57,20 @@ class MethodsTest(base.TestCase):
         }
 
         result = methods.handle_repos(template_vars, ["ceph"], "enable")
-        expectCmd = "RUN dnf config-manager --enable centos-ceph-squid || true"
+        expectCmd = "RUN grep -rlF '[centos-ceph-umbrella]' "
+        expectCmd += "/etc/yum.repos.d/ 2>/dev/null | xargs -r rm -f && "
+        expectCmd += "echo '[centos-ceph-umbrella]' "
+        expectCmd += ">/etc/yum.repos.d/ceph.repo && "
+        expectCmd += "echo 'name=centos-ceph-umbrella' "
+        expectCmd += ">>/etc/yum.repos.d/ceph.repo && "
+        expectCmd += "echo 'enabled=1' "
+        expectCmd += ">>/etc/yum.repos.d/ceph.repo && "
+        expectCmd += "echo 'gpgkey=https://download.ceph.com/keys/"
+        expectCmd += "release.gpg' "
+        expectCmd += ">>/etc/yum.repos.d/ceph.repo && "
+        expectCmd += "echo 'baseurl=https://download.ceph.com/"
+        expectCmd += "rpm-umbrella/el10/$basearch' "
+        expectCmd += ">>/etc/yum.repos.d/ceph.repo"
         self.assertEqual(expectCmd, result)
 
     def test_enable_repos_rocky_arch(self):
@@ -199,7 +212,9 @@ class MethodsTest(base.TestCase):
         }
 
         result = methods.handle_repos(template_vars, ["rabbitmq"], "enable")
-        expectCmd = "RUN echo 'Uris: https://deb1.rabbitmq.com/rabbitmq-server/debian/trixie' "  # noqa: E501
+        expectCmd = "RUN echo 'Uris: "
+        expectCmd += "https://deb1.rabbitmq.com/rabbitmq-server/debian/trixie "
+        expectCmd += "https://deb2.rabbitmq.com/rabbitmq-server/debian/trixie' "  # noqa: E501
         expectCmd += ">/etc/apt/sources.list.d/rabbitmq.sources && "
         expectCmd += "echo 'Components: main' "
         expectCmd += ">>/etc/apt/sources.list.d/rabbitmq.sources && "
@@ -208,9 +223,52 @@ class MethodsTest(base.TestCase):
         expectCmd += "echo 'Suites: trixie' "
         expectCmd += ">>/etc/apt/sources.list.d/rabbitmq.sources && "
         expectCmd += "echo 'Signed-By: /etc/kolla/apt-keys/rabbitmq.gpg' "
-        expectCmd += ">>/etc/apt/sources.list.d/rabbitmq.sources && "
-        expectCmd += "echo 'Architectures: amd64' "
         expectCmd += ">>/etc/apt/sources.list.d/rabbitmq.sources"
+        self.assertEqual(expectCmd, result)
+
+    def test_enable_repos_debian_erlang(self):
+        template_vars = {
+            'base_arch': 'x86_64',
+            'base_distro': 'debian',
+            'base_package_type': 'deb',
+            'openstack_release_codename': 'Gazpacho',
+        }
+
+        result = methods.handle_repos(template_vars, ["erlang"], "enable")
+        expectCmd = "RUN echo 'Uris: "
+        expectCmd += "https://deb1.rabbitmq.com/rabbitmq-erlang/debian/trixie "
+        expectCmd += "https://deb2.rabbitmq.com/rabbitmq-erlang/debian/trixie' "  # noqa: E501
+        expectCmd += ">/etc/apt/sources.list.d/erlang.sources && "
+        expectCmd += "echo 'Components: main' "
+        expectCmd += ">>/etc/apt/sources.list.d/erlang.sources && "
+        expectCmd += "echo 'Types: deb' "
+        expectCmd += ">>/etc/apt/sources.list.d/erlang.sources && "
+        expectCmd += "echo 'Suites: trixie' "
+        expectCmd += ">>/etc/apt/sources.list.d/erlang.sources && "
+        expectCmd += "echo 'Signed-By: /etc/kolla/apt-keys/rabbitmq.gpg' "
+        expectCmd += ">>/etc/apt/sources.list.d/erlang.sources"
+        self.assertEqual(expectCmd, result)
+
+    def test_enable_repos_debian_erlang_arch(self):
+        template_vars = {
+            'base_arch': 'aarch64',
+            'base_distro': 'debian',
+            'base_package_type': 'deb',
+            'openstack_release_codename': 'Gazpacho',
+        }
+
+        result = methods.handle_repos(template_vars, ["erlang"], "enable")
+        expectCmd = "RUN echo 'Uris: "
+        expectCmd += "https://ppa.launchpadcontent.net/rabbitmq/rabbitmq-erlang/ubuntu' "  # noqa: E501
+        expectCmd += ">/etc/apt/sources.list.d/erlang.sources && "
+        expectCmd += "echo 'Components: main' "
+        expectCmd += ">>/etc/apt/sources.list.d/erlang.sources && "
+        expectCmd += "echo 'Types: deb' "
+        expectCmd += ">>/etc/apt/sources.list.d/erlang.sources && "
+        expectCmd += "echo 'Suites: noble' "
+        expectCmd += ">>/etc/apt/sources.list.d/erlang.sources && "
+        expectCmd += "echo 'Signed-By: /etc/kolla/apt-keys/erlang-ppa.gpg' "
+        expectCmd += ">>/etc/apt/sources.list.d/erlang.sources"
         self.assertEqual(expectCmd, result)
 
     def test_enable_repos_debian_missing_repo(self):
@@ -245,7 +303,8 @@ class MethodsTest(base.TestCase):
         expectCmd += ">>/etc/apt/sources.list.d/grafana.sources && "
 
         expectCmd += "echo 'Uris: "
-        expectCmd += "https://deb1.rabbitmq.com/rabbitmq-server/debian/trixie/' "  # noqa: E501
+        expectCmd += "https://deb1.rabbitmq.com/rabbitmq-server/debian/trixie "
+        expectCmd += "https://deb2.rabbitmq.com/rabbitmq-server/debian/trixie' "  # noqa: E501
         expectCmd += ">/etc/apt/sources.list.d/rabbitmq.sources && "
         expectCmd += "echo 'Components: main' "
         expectCmd += ">>/etc/apt/sources.list.d/rabbitmq.sources && "
