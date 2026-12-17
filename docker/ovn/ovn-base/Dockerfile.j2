@@ -7,7 +7,12 @@ LABEL maintainer="{{ maintainer }}" name="{{ image_name }}" build-date="{{ build
 
 {% import "macros.j2" as macros with context %}
 
+{{ macros.kolla_enable_base_repos() }}
+
 {% if base_package_type == 'rpm' %}
+
+{{ macros.enable_extra_repos(['openvswitch']) }}
+
     {% set ovn_base_packages = [
         'ovn${KOLLA_RPM_OVN_VERSION}',
     ] %}
@@ -27,3 +32,4 @@ RUN chmod 644 /usr/local/bin/kolla_extend_start
 {{ macros.kolla_patch_sources() }}
 
 {% block ovn_base_footer %}{% endblock %}
+{{ macros.kolla_cleanup_repos() }}
