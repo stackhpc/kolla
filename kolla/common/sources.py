@@ -384,11 +384,11 @@ SOURCES = {
                      'openstack-network-exporter'
                      '-linux-${debian_arch}')},
     'prometheus-server': {
-        'version': '3.5.5',
+        'version': '3.13.7',
         'type': 'url',
         'sha256': {
-            'amd64': '64d0beab873272b861a91df41668bc852c7e2e5b23f75c16059fb15b5630c577',  # noqa: E501
-            'arm64': 'b4676dba3271deea2a92a3e85ac31cde67be707fdff54c5dbf48c9f2ecac5085'},  # noqa: E501
+            'amd64': '69b8fa6c5edd912da5f5ad1d8a89520c325cd859a0838b30bf98621e593dac89',  # noqa: E501
+            'arm64': 'ae7a89897e666e98ccf7ebd92fad605a62d49123529d18ac1106fcdc326bbe92'},  # noqa: E501
         'location': ('https://github.com/'
                      'prometheus/prometheus/'
                      'releases/download/v${version}/'
